@@ -140,12 +140,12 @@ class BR_Body_Profile {
 		);
 
 		$size      = $this->size();
-		$size_text = null === $size ? 'a plus-size body above EU size 52' : sprintf( 'a body that wears EU dress size %d', $size );
+		$size_text = null === $size ? sprintf( 'a plus-size body above EU size %d', (int) array_key_last( $this->chart ) ) : sprintf( 'a body that wears EU dress size %d', $size );
 
 		return sprintf(
 			'Full-body photo of the same woman as in the face reference, %s (%d cm tall), with %s and %s. ' .
-			'Standing upright facing the camera, arms relaxed at her sides, wearing a plain fitted white slip, ' .
-			'neutral light grey studio background, soft even lighting, photorealistic, whole body visible from head to feet.',
+			'Standing upright facing the camera, arms relaxed at her sides, wearing a plain fitted white slip and simple nude high heels, ' .
+			'seamless light grey studio backdrop and floor, soft even lighting, photorealistic, whole body visible from head to feet.',
 			$this->height_class(),
 			(int) round( $this->height ),
 			$size_text,

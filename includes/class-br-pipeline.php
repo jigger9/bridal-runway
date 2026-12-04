@@ -86,6 +86,12 @@ class BR_Pipeline {
 			return;
 		}
 
+		// Extra triggers (duplicate cron spawns, retried requests) must not burn the poll budget:
+		// poll at most once per POLL_DELAY. The scheduled follow-up check still comes.
+		if ( ! empty( $run['prediction_id'] ) && time() - strtotime( $run['updated_at'] . ' UTC' ) < self::POLL_DELAY - 2 ) {
+			return;
+		}
+
 		if ( empty( $run['prediction_id'] ) ) {
 			$result = self::start( $provider, $stage, $run, $profile );
 			BR_Jobs::update( $run_id, array( 'status' => 'running' ) );

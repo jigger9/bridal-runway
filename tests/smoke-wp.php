@@ -42,7 +42,7 @@ $GLOBALS['mails'] = array();
 add_filter('pre_wp_mail', function ($null, $atts) { $GLOBALS['mails'][] = $atts; return true; }, 10, 2);
 
 // --- fixtures ---
-$uid = wp_insert_user(array('user_login' => 'bride', 'user_pass' => 'x', 'user_email' => 'bride@example.com'));
+$uid = wp_insert_user(array('user_login' => 'bride-' . wp_generate_password(6, false), 'user_pass' => 'x', 'user_email' => wp_generate_password(8, false) . '@example.com'));
 $up = wp_upload_dir(); file_put_contents($up['basedir'] . '/dress.jpg', 'DRESSJPEG');
 $pid = wp_insert_post(array('post_title' => 'Νυφικό Α', 'post_status' => 'publish', 'post_type' => 'post'));
 $att = wp_insert_attachment(array('post_mime_type' => 'image/jpeg', 'post_title' => 'dress', 'post_status' => 'inherit'), $up['basedir'] . '/dress.jpg', $pid);
@@ -70,9 +70,12 @@ ok('disabled product rejected', rest_do_request($req2)->get_data()['code'] === '
 $face = BR_Storage::save_bytes($uid, 'FACEJPEG', 'face', 'jpg');
 BR_Jobs::replace_profile($uid, array('height' => 165, 'bust' => 86, 'waist' => 70, 'hips' => 102), array($face), null);
 
+// Steps the pipeline as the scheduler would, with the poll delay already passed each time.
+function step_run(int $id): void { global $wpdb; $wpdb->update(BR_Jobs::table(), array('updated_at' => '2000-01-01 00:00:00'), array('id' => $id)); BR_Pipeline::advance($id); }
+
 // Run 1: full pipeline
 $run = BR_Jobs::create($uid, $pid, 'fashn', false);
-for ($i = 0; $i < 20; $i++) { BR_Pipeline::advance($run); $r = BR_Jobs::get($run); if (in_array($r['status'], array('done','failed'))) break; }
+for ($i = 0; $i < 20; $i++) { step_run($run); $r = BR_Jobs::get($run); if (in_array($r['status'], array('done','failed'))) break; }
 $r = BR_Jobs::get($run);
 ok('run1 done', $r['status'] === 'done', wp_json_encode($r));
 ok('run1 video stored', $r['video_file'] && file_get_contents(BR_Storage::abs_path($r['video_file'])) === 'MP4DATA');
@@ -85,7 +88,7 @@ ok('body prompt uses size 42 + pear', str_contains($bodyIn['prompt'] ?? '', 'EU 
 ok('face sent as base64', str_starts_with($bodyIn['face_reference'] ?? '', 'data:image/jpeg;base64,'));
 $tryCall = array_values(array_filter($GLOBALS['calls'], fn($c) => str_contains($c[2], 'tryon-max')))[0] ?? null;
 ok('dress sent', str_contains(base64_decode(explode(',', json_decode($tryCall[2], true)['inputs']['product_image'])[1]), 'DRESSJPEG'));
-ok('email sent', count($GLOBALS['mails']) === 1 && $GLOBALS['mails'][0]['to'] === 'bride@example.com');
+ok('email sent', count($GLOBALS['mails']) === 1 && $GLOBALS['mails'][0]['to'] === get_userdata($uid)->user_email);
 
 // REST status with signed URLs
 $res = rest_do_request(new WP_REST_Request('GET', '/bridal-runway/v1/runs/' . $run));
@@ -96,7 +99,7 @@ ok('signature valid', BR_Storage::verify(rawurldecode($q['f']), (int) $q['exp'],
 ok('tampered signature rejected', !BR_Storage::verify(rawurldecode($q['f']), (int) $q['exp'] + 1, $q['sig']));
 
 // Another user cannot read the run
-$other = wp_insert_user(array('user_login' => 'other', 'user_pass' => 'x', 'user_email' => 'o@example.com'));
+$other = wp_insert_user(array('user_login' => 'other-' . wp_generate_password(6, false), 'user_pass' => 'x', 'user_email' => wp_generate_password(8, false) . '@example.com'));
 wp_set_current_user($other);
 ok('other user 404', rest_do_request(new WP_REST_Request('GET', '/bridal-runway/v1/runs/' . $run))->get_status() === 404);
 wp_set_current_user($uid);
@@ -104,7 +107,7 @@ wp_set_current_user($uid);
 // Run 2: second dress skips body
 $before = count(array_filter($GLOBALS['calls'], fn($c) => str_contains($c[2], 'model-create')));
 $run2 = BR_Jobs::create($uid, $pid2, 'fashn', true);
-for ($i = 0; $i < 20; $i++) { BR_Pipeline::advance($run2); $r2 = BR_Jobs::get($run2); if (in_array($r2['status'], array('done','failed'))) break; }
+for ($i = 0; $i < 20; $i++) { step_run($run2); $r2 = BR_Jobs::get($run2); if (in_array($r2['status'], array('done','failed'))) break; }
 $after = count(array_filter($GLOBALS['calls'], fn($c) => str_contains($c[2], 'model-create')));
 ok('run2 done without new body', $r2['status'] === 'done' && $before === $after, wp_json_encode($r2));
 
@@ -116,7 +119,7 @@ ok('profile size 42', ($me['profile']['size'] ?? null) === 42);
 // Failure path does not count
 $GLOBALS['mode'] = 'fail';
 $run3 = BR_Jobs::create($uid, $pid, 'fashn', true);
-BR_Pipeline::advance($run3);
+step_run($run3);
 ok('run3 failed', BR_Jobs::get($run3)['status'] === 'failed');
 ok('failed run not counted', BR_Jobs::count_for_user($uid) === 2);
 $GLOBALS['mode'] = 'ok';
