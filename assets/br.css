@@ -1,9 +1,13 @@
 .br-runway { margin: 1.5em 0; }
-.br-runway .br-open { width: 100%; }
+/* Own look so the button works in block themes (Twenty Twenty-Five) as well as classic ones. */
+.br-runway .br-open { display: block; width: 100%; padding: .9em 1.2em; border: 0; border-radius: 4px; background: #b08d57; color: #fff; font: inherit; font-size: 1.05em; line-height: 1.3; cursor: pointer; text-align: center; }
+.br-runway .br-submit { padding: .8em 1.4em; border: 0; border-radius: 4px; background: #b08d57; color: #fff; font: inherit; cursor: pointer; }
+.br-runway .br-submit:disabled { opacity: .6; cursor: wait; }
+.br-runway .br-open:hover, .br-runway .br-open:focus-visible, .br-runway .br-submit:hover { background: #94743f; color: #fff; }
 .br-panel { margin-top: 1em; padding: 1.25em; border: 1px solid #e8e2da; border-radius: 8px; background: #fffdfa; }
 .br-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75em; }
 .br-grid label, .br-file { display: flex; flex-direction: column; gap: .25em; font-size: .95em; }
-.br-grid input { width: 100%; }
+.br-grid input { width: 100%; box-sizing: border-box; padding: .55em .6em; border: 1px solid #cfc6bb; border-radius: 4px; font: inherit; }
 .br-file { margin: .75em 0; }
 .br-hint, .br-ai-label, .br-privacy { font-size: .85em; color: #6b6259; }
 .br-check { display: flex; gap: .5em; align-items: flex-start; margin: .75em 0; font-size: .9em; line-height: 1.4; }

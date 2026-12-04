@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Bridal Runway
  * Description:       Virtual runway for wedding dresses: the bride enters her measurements and face photos and gets an AI image and a short runway video of herself wearing the dress.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Mousafeiris Tech
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BR_VERSION', '0.1.0' );
+define( 'BR_VERSION', '0.1.1' );
 define( 'BR_FILE', __FILE__ );
 define( 'BR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BR_URL', plugin_dir_url( __FILE__ ) );

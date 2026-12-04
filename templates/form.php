@@ -10,7 +10,7 @@
 defined( 'ABSPATH' ) || exit;
 ?>
 <div class="br-runway" data-product="<?php echo esc_attr( $product_id ); ?>">
-	<button type="button" class="br-open button alt">Δες το πάνω σου στην πασαρέλα</button>
+	<button type="button" class="br-open button alt wp-element-button">Δες το πάνω σου στην πασαρέλα</button>
 
 	<div class="br-panel" hidden>
 		<?php if ( ! is_user_logged_in() ) : ?>
@@ -50,7 +50,7 @@ defined( 'ABSPATH' ) || exit;
 					Είμαι άνω των 18 και οι φωτογραφίες είναι δικές μου.
 				</label>
 
-				<button type="submit" class="button alt br-submit">Φτιάξε την πασαρέλα μου</button>
+				<button type="submit" class="button alt wp-element-button br-submit">Φτιάξε την πασαρέλα μου</button>
 				<p class="br-error" role="alert" hidden></p>
 			</form>
 
