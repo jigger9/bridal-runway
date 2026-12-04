@@ -15,7 +15,7 @@ class BR_Settings {
 		'video_seconds'       => 5,
 		'video_resolution'    => '1080p',
 		// Short on purpose: FASHN recommends short motion prompts. Google Veo accepts longer ones.
-		'video_prompt'        => 'walking slowly towards the camera on a bright wedding runway',
+		'video_prompt'        => 'walking elegantly down the runway towards the camera',
 		'fashn_api_key'       => '',
 		'google_api_key'      => '',
 		'google_image_model'  => 'gemini-3.1-flash-image',

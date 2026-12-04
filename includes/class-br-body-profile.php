@@ -145,7 +145,8 @@ class BR_Body_Profile {
 		return sprintf(
 			'Full-body photo of the same woman as in the face reference, %s (%d cm tall), with %s and %s. ' .
 			'Standing upright facing the camera, arms relaxed at her sides, wearing a plain fitted white slip and simple nude high heels, ' .
-			'seamless light grey studio backdrop and floor, soft even lighting, photorealistic, whole body visible from head to feet.',
+			'She stands at the far end of a long glossy white wedding runway, the runway stretching towards the camera, soft warm stage lights, ' .
+			'white flowers and blurred guests along both sides, elegant fashion show atmosphere, photorealistic, whole body visible from head to feet.',
 			$this->height_class(),
 			(int) round( $this->height ),
 			$size_text,
