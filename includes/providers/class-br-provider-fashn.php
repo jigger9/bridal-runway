@@ -61,18 +61,20 @@ class BR_Provider_Fashn extends BR_Http_Provider {
 		);
 	}
 
-	public function start_tryon( string $body_data_uri, string $dress_data_uri ): array {
-		return $this->run(
-			'tryon-max',
-			array(
-				'model_image'     => $body_data_uri,
-				'product_image'   => $dress_data_uri,
-				'resolution'      => '2k',
-				'generation_mode' => 'quality',
-				'output_format'   => 'jpeg',
-				'return_base64'   => true,
-			)
+	public function start_tryon( string $body_data_uri, string $dress_data_uri, string $hint = '' ): array {
+		$inputs = array(
+			'model_image'     => $body_data_uri,
+			'product_image'   => $dress_data_uri,
+			'resolution'      => '2k',
+			'generation_mode' => 'quality',
+			'output_format'   => 'jpeg',
+			'return_base64'   => true,
 		);
+		if ( '' !== $hint ) {
+			// tryon-max takes short styling instructions; this pins details it tends to drift on.
+			$inputs['prompt'] = 'keep the dress exactly as in the product photo: ' . $hint;
+		}
+		return $this->run( 'tryon-max', $inputs );
 	}
 
 	public function start_video( string $image_data_uri, string $prompt, int $seconds, string $resolution ): array {

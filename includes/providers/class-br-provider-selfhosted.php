@@ -49,8 +49,8 @@ class BR_Provider_Selfhosted extends BR_Http_Provider {
 		return $this->submit( 'body', array( 'face' => $face_data_uri, 'prompt' => $prompt ) );
 	}
 
-	public function start_tryon( string $body_data_uri, string $dress_data_uri ): array {
-		return $this->submit( 'tryon', array( 'person' => $body_data_uri, 'garment' => $dress_data_uri ) );
+	public function start_tryon( string $body_data_uri, string $dress_data_uri, string $hint = '' ): array {
+		return $this->submit( 'tryon', array( 'person' => $body_data_uri, 'garment' => $dress_data_uri, 'hint' => $hint ) );
 	}
 
 	public function start_video( string $image_data_uri, string $prompt, int $seconds, string $resolution ): array {

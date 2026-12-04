@@ -82,8 +82,9 @@ class BR_Provider_Google extends BR_Http_Provider {
 		return $this->generate_image( $prompt . ' Use the face in the attached photo exactly.', array( $face_data_uri ) );
 	}
 
-	public function start_tryon( string $body_data_uri, string $dress_data_uri ): array {
-		return $this->generate_image( self::TRYON_PROMPT, array( $body_data_uri, $dress_data_uri ) );
+	public function start_tryon( string $body_data_uri, string $dress_data_uri, string $hint = '' ): array {
+		$prompt = self::TRYON_PROMPT . ( '' !== $hint ? ' Keep these dress details exactly: ' . $hint . '.' : '' );
+		return $this->generate_image( $prompt, array( $body_data_uri, $dress_data_uri ) );
 	}
 
 	public function start_video( string $image_data_uri, string $prompt, int $seconds, string $resolution ): array {

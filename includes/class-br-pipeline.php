@@ -133,7 +133,8 @@ class BR_Pipeline {
 			case 'tryon':
 				return $provider->start_tryon(
 					BR_Storage::data_uri( (string) $profile['body_file'] ),
-					self::dress_data_uri( (int) $run['product_id'] )
+					self::dress_data_uri( (int) $run['product_id'] ),
+					trim( (string) get_post_meta( (int) $run['product_id'], '_br_ai_hint', true ) )
 				);
 
 			case 'video':
