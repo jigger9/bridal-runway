@@ -28,9 +28,10 @@ interface BR_Provider {
 	/**
 	 * The bride's body image wearing the dress.
 	 *
+	 * @param string $hint Optional details of the dress the AI must keep (e.g. "asymmetric one-shoulder neckline").
 	 * @return array<string, mixed>
 	 */
-	public function start_tryon( string $body_data_uri, string $dress_data_uri ): array;
+	public function start_tryon( string $body_data_uri, string $dress_data_uri, string $hint = '' ): array;
 
 	/**
 	 * Short runway video from the try-on image.

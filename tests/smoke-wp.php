@@ -46,7 +46,7 @@ $uid = wp_insert_user(array('user_login' => 'bride-' . wp_generate_password(6, f
 $up = wp_upload_dir(); file_put_contents($up['basedir'] . '/dress.jpg', 'DRESSJPEG');
 $pid = wp_insert_post(array('post_title' => 'Νυφικό Α', 'post_status' => 'publish', 'post_type' => 'post'));
 $att = wp_insert_attachment(array('post_mime_type' => 'image/jpeg', 'post_title' => 'dress', 'post_status' => 'inherit'), $up['basedir'] . '/dress.jpg', $pid);
-set_post_thumbnail($pid, $att); update_post_meta($pid, '_br_enabled', 'yes');
+set_post_thumbnail($pid, $att); update_post_meta($pid, '_br_enabled', 'yes'); update_post_meta($pid, '_br_ai_hint', 'asymmetric one-shoulder neckline');
 $pid2 = wp_insert_post(array('post_title' => 'Νυφικό Β', 'post_status' => 'publish', 'post_type' => 'post'));
 set_post_thumbnail($pid2, $att); update_post_meta($pid2, '_br_enabled', 'yes');
 
@@ -87,6 +87,7 @@ $bodyIn = json_decode($bodyCall[2], true)['inputs'] ?? array();
 ok('body prompt uses size 42 + pear', str_contains($bodyIn['prompt'] ?? '', 'EU dress size 42') && str_contains($bodyIn['prompt'], 'pear'), $bodyIn['prompt'] ?? '');
 ok('face sent as base64', str_starts_with($bodyIn['face_reference'] ?? '', 'data:image/jpeg;base64,'));
 $tryCall = array_values(array_filter($GLOBALS['calls'], fn($c) => str_contains($c[2], 'tryon-max')))[0] ?? null;
+ok('dress hint sent to tryon-max', str_contains(json_decode($tryCall[2], true)['inputs']['prompt'] ?? '', 'asymmetric one-shoulder neckline'));
 ok('dress sent', str_contains(base64_decode(explode(',', json_decode($tryCall[2], true)['inputs']['product_image'])[1]), 'DRESSJPEG'));
 ok('email sent', count($GLOBALS['mails']) === 1 && $GLOBALS['mails'][0]['to'] === get_userdata($uid)->user_email);
 

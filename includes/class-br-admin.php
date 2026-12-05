@@ -119,12 +119,26 @@ class BR_Admin {
 				'description' => 'Προαιρετικά: ID από τη Βιβλιοθήκη πολυμέσων για καθαρή, ολόσωμη φωτογραφία του νυφικού (σε κούκλα ή μοντέλο, χωρίς άλλα αντικείμενα). Αλλιώς χρησιμοποιείται η κύρια φωτογραφία.',
 			)
 		);
+		woocommerce_wp_text_input(
+			array(
+				'id'          => '_br_ai_hint',
+				'label'       => 'Λεπτομέρειες για το AI',
+				'desc_tip'    => true,
+				'description' => 'Προαιρετικά, στα αγγλικά: ό,τι πρέπει να κρατήσει ακριβώς το AI, π.χ. "asymmetric one-shoulder neckline, bell sleeves, sheer side slit".',
+			)
+		);
 		echo '</div>';
 	}
 
 	public static function save_product_fields( int $product_id ): void {
 		update_post_meta( $product_id, '_br_enabled', isset( $_POST['_br_enabled'] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- WooCommerce verifies the product form nonce.
 		$img = isset( $_POST['_br_dress_image_id'] ) ? absint( $_POST['_br_dress_image_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+		$hint = isset( $_POST['_br_ai_hint'] ) ? sanitize_text_field( wp_unslash( $_POST['_br_ai_hint'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		if ( '' !== $hint ) {
+			update_post_meta( $product_id, '_br_ai_hint', substr( $hint, 0, 300 ) );
+		} else {
+			delete_post_meta( $product_id, '_br_ai_hint' );
+		}
 		if ( $img ) {
 			update_post_meta( $product_id, '_br_dress_image_id', $img );
 		} else {
