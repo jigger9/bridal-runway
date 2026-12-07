@@ -88,8 +88,12 @@ class BR_Provider_Google extends BR_Http_Provider {
 	}
 
 	public function start_video( string $image_data_uri, string $prompt, int $seconds, string $resolution ): array {
-		$img   = self::inline( $image_data_uri );
-		$model = rawurlencode( (string) BR_Settings::get( 'google_video_model' ) );
+		$img       = self::inline( $image_data_uri );
+		$model_raw = (string) BR_Settings::get( 'google_video_model' );
+		if ( str_starts_with( $model_raw, 'gemini-omni' ) ) {
+			return $this->start_omni( $model_raw, $img, $prompt, $seconds, $resolution );
+		}
+		$model = rawurlencode( $model_raw );
 		// Veo accepts 4, 6 or 8 seconds; 1080p only exists for 8 s, so shorter clips use 720p.
 		$secs = $seconds <= 4 ? 4 : ( $seconds <= 6 ? 6 : 8 );
 		$res_out = ( '1080p' === $resolution && 8 === $secs ) ? '1080p' : '720p';
@@ -119,9 +123,69 @@ class BR_Provider_Google extends BR_Http_Provider {
 		return empty( $res['name'] ) ? self::failed( 'veo_no_operation' ) : array( 'state' => 'pending', 'id' => (string) $res['name'] );
 	}
 
+	/**
+	 * Gemini Omni Flash (Google's default video model since late 2026) runs through the
+	 * Interactions API. With background=true it answers at once with an id we poll.
+	 *
+	 * @param array{mime_type: string, data: string} $img
+	 */
+	private function start_omni( string $model, array $img, string $prompt, int $seconds, string $resolution ): array {
+		$secs = max( 3, min( 15, $seconds ) );
+		$res  = $this->post_json(
+			self::BASE . '/interactions',
+			array(
+				'model'           => $model,
+				'input'           => array(
+					array( 'type' => 'image', 'data' => $img['data'], 'mime_type' => $img['mime_type'] ),
+					array( 'type' => 'text', 'text' => $prompt . ' Use the image as the first frame. No music, no dialogue.' ),
+				),
+				'response_format' => array(
+					'type'         => 'video',
+					'aspect_ratio' => '9:16',
+					'duration'     => $secs . 's',
+					'resolution'   => in_array( $resolution, array( '360p', '720p', '1080p' ), true ) ? $resolution : '720p',
+				),
+				'background'      => true,
+			),
+			$this->auth()
+		);
+		if ( is_wp_error( $res ) ) {
+			return self::failed( $res->get_error_message() );
+		}
+		return empty( $res['id'] ) ? self::failed( 'omni_no_id' ) : array( 'state' => 'pending', 'id' => 'omni:' . $res['id'] );
+	}
+
+	private function poll_omni( string $id ): array {
+		$res = $this->get_json( self::BASE . '/interactions/' . rawurlencode( substr( $id, 5 ) ), $this->auth(), 120 );
+		if ( is_wp_error( $res ) ) {
+			return array( 'state' => 'pending', 'id' => $id );
+		}
+		$status = (string) ( $res['status'] ?? '' );
+		if ( 'in_progress' === $status || '' === $status ) {
+			return array( 'state' => 'pending', 'id' => $id );
+		}
+		if ( 'completed' !== $status ) {
+			return self::failed( 'omni_' . $status . ( isset( $res['error']['message'] ) ? ': ' . $res['error']['message'] : '' ) );
+		}
+		foreach ( array_reverse( (array) ( $res['steps'] ?? array() ) ) as $step ) {
+			foreach ( (array) ( $step['content'] ?? array() ) as $c ) {
+				if ( 'video' === ( $c['type'] ?? '' ) && ! empty( $c['data'] ) ) {
+					return array( 'state' => 'done', 'data_uri' => 'data:' . ( $c['mime_type'] ?? 'video/mp4' ) . ';base64,' . $c['data'] );
+				}
+				if ( 'video' === ( $c['type'] ?? '' ) && ! empty( $c['uri'] ) ) {
+					return array( 'state' => 'done', 'url' => (string) $c['uri'], 'headers' => $this->auth() );
+				}
+			}
+		}
+		return self::failed( 'omni_empty_output' );
+	}
+
 	public function poll( string $stage, string $id ): array {
 		if ( 'video' !== $stage ) {
 			return self::failed( 'google_unexpected_poll' );
+		}
+		if ( str_starts_with( $id, 'omni:' ) ) {
+			return $this->poll_omni( $id );
 		}
 		// $id is an operation name like "models/veo-.../operations/abc"; keep its slashes.
 		$res = $this->get_json( self::BASE . '/' . ltrim( $id, '/' ), $this->auth() );

@@ -19,7 +19,7 @@ class BR_Settings {
 		'fashn_api_key'       => '',
 		'google_api_key'      => '',
 		'google_image_model'  => 'gemini-3.1-flash-image',
-		'google_video_model'  => 'veo-3.1-fast-generate-001',
+		'google_video_model'  => 'gemini-omni-1.2-flash',
 		'selfhosted_url'      => '',
 		'selfhosted_token'    => '',
 		'consultation_url'    => '',
