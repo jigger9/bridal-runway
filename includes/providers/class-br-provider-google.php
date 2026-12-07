@@ -90,22 +90,25 @@ class BR_Provider_Google extends BR_Http_Provider {
 	public function start_video( string $image_data_uri, string $prompt, int $seconds, string $resolution ): array {
 		$img   = self::inline( $image_data_uri );
 		$model = rawurlencode( (string) BR_Settings::get( 'google_video_model' ) );
-		// Veo accepts 4, 6 or 8 seconds.
+		// Veo accepts 4, 6 or 8 seconds; 1080p only exists for 8 s, so shorter clips use 720p.
 		$secs = $seconds <= 4 ? 4 : ( $seconds <= 6 ? 6 : 8 );
+		$res_out = ( '1080p' === $resolution && 8 === $secs ) ? '1080p' : '720p';
+		// Gemini API (Dec 2026): image goes as inlineData, audio is always on (no generateAudio),
+		// and image-to-video only accepts personGeneration "allow_adult".
 		$res  = $this->post_json(
 			self::BASE . "/models/$model:predictLongRunning",
 			array(
 				'instances'  => array(
 					array(
 						'prompt' => $prompt,
-						'image'  => array( 'bytesBase64Encoded' => $img['data'], 'mimeType' => $img['mime_type'] ),
+						'image'  => array( 'inlineData' => array( 'mimeType' => $img['mime_type'], 'data' => $img['data'] ) ),
 					),
 				),
 				'parameters' => array(
-					'aspectRatio'     => '9:16',
-					'durationSeconds' => $secs,
-					'resolution'      => '720p' === $resolution ? '720p' : '1080p',
-					'generateAudio'   => false,
+					'aspectRatio'      => '9:16',
+					'durationSeconds'  => $secs,
+					'resolution'       => $res_out,
+					'personGeneration' => 'allow_adult',
 				),
 			),
 			$this->auth()
