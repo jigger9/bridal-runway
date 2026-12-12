@@ -17,7 +17,10 @@ class BR_Provider_Google extends BR_Http_Provider {
 	private const TRYON_PROMPT = 'Dress the woman in the first image in the wedding dress shown in the second image. ' .
 		'Keep her face, hair, skin tone, body shape and pose exactly the same. Reproduce the dress faithfully: ' .
 		'neckline, sleeves, lace pattern, embroidery, fabric, colour, silhouette and full length with its train. ' .
-		'Full body visible from head to feet, neutral light grey studio background, photorealistic.';
+		'Take ONLY the dress from the second image: ignore the model wearing it, her jewellery, necklace, earrings, veil, ' .
+		'hairstyle, shoes, pose and background. Do not add anything the dress does not have, such as a leg slit, extra ' .
+		'cut-outs, a belt or jewellery; if a detail is unclear in the photo, keep that part of the dress closed and simple. ' .
+		'The woman wears no jewellery. Full body visible from head to feet, neutral light grey studio background, photorealistic.';
 
 	public function id(): string {
 		return 'google';
